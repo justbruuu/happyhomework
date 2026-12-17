@@ -11,12 +11,12 @@
     <div class="top-header">
       <div class="brand">
         <h1>Study Resources</h1>
-        <p>Select a module below or load your own Flash file.</p>
+        <p>Select a module below or load your own .SWF / .HTML file.</p>
       </div>
       <div class="controls">
         <input type="text" class="search-box" id="search-input" placeholder="Search games..." oninput="renderGames()" />
-        <input type="file" id="swf-picker" accept=".swf" style="display:none" onchange="loadLocalSwf(event)" />
-        <button class="btn btn-primary" onclick="document.getElementById('swf-picker').click()">📂 Load .SWF</button>
+        <input type="file" id="file-picker" accept=".swf,.html,.htm" style="display:none" onchange="loadLocalFile(event)" />
+        <button class="btn btn-primary" onclick="document.getElementById('file-picker').click()">📂 Load Game</button>
         <button class="btn" onclick="openSettings()">⚙️ Settings</button>
       </div>
     </div>
@@ -66,6 +66,7 @@
   </div>
 
   <script>
+    // SUPPORTS BOTH .SWF (Ruffle) AND .HTML (Iframe) AUTOMATICALLY:
     const games = [
       { title: "Happy Wheels (Demo)", file: "happywheels.swf", tag: "Physics", icon: "🚲" },
       { title: "Burrito Bison", file: "burritobison.swf", tag: "Launcher", icon: "🦬" },
@@ -97,26 +98,42 @@
     }
 
     function launchGame(game) {
-      if (!ruffleReady) { alert("Flash player is still loading—wait 2 seconds and click again!"); return; }
+      const isHtml = game.isHtml || /\.html?$/i.test(game.file);
+      if (!isHtml && !ruffleReady) {
+        alert("Flash player is still loading—wait 2 seconds and click again!");
+        return;
+      }
       document.getElementById("menu-screen").style.display = "none";
       document.getElementById("player-screen").style.display = "flex";
       document.getElementById("game-title").textContent = game.title;
+
       const container = document.getElementById("game-container");
       container.innerHTML = "";
-      window.RufflePlayer = window.RufflePlayer || {};
-      const player = window.RufflePlayer.newest().createPlayer();
-      player.style.width = "100%";
-      player.style.height = "100%";
-      container.appendChild(player);
-      player.load(game.file);
+
+      if (isHtml) {
+        const frame = document.createElement("iframe");
+        frame.src = game.file;
+        frame.style.width = "100%";
+        frame.style.height = "100%";
+        frame.style.border = "none";
+        container.appendChild(frame);
+      } else {
+        window.RufflePlayer = window.RufflePlayer || {};
+        const player = window.RufflePlayer.newest().createPlayer();
+        player.style.width = "100%";
+        player.style.height = "100%";
+        container.appendChild(player);
+        player.load(game.file);
+      }
     }
 
-    function loadLocalSwf(event) {
+    function loadLocalFile(event) {
       const file = event.target.files[0];
       if (!file) return;
       if (activeBlobUrl) URL.revokeObjectURL(activeBlobUrl);
       activeBlobUrl = URL.createObjectURL(file);
-      launchGame({ title: file.name.replace(/\.swf$/i, ""), file: activeBlobUrl });
+      const isHtml = /\.html?$/i.test(file.name);
+      launchGame({ title: file.name.replace(/\.(swf|html?)$/i, ""), file: activeBlobUrl, isHtml });
       event.target.value = "";
     }
 
@@ -174,3 +191,4 @@
   </script>
 </body>
 </html>
+
