@@ -66,7 +66,6 @@
   </div>
 
   <script>
-    // SUPPORTS BOTH .SWF (Ruffle) AND .HTML (Iframe) AUTOMATICALLY:
     const games = [
       { title: "Happy Wheels (Demo)", file: "happywheels.swf", tag: "Physics", icon: "🚲" },
       { title: "Burrito Bison", file: "burritobison.swf", tag: "Launcher", icon: "🦬" },
@@ -74,7 +73,9 @@
       { title: "Bloons TD 5", file: "btd5.swf", tag: "Strategy", icon: "🎈" },
       { title: "Papa's Freezeria", file: "freezeria.swf", tag: "Sim", icon: "🍨" },
       { title: "Duck Life 4", file: "ducklife4.swf", tag: "Racing", icon: "🦆" },
-     { title: "TG Motocross 2", file: "TG_Motocross_2.swf", tag: "Motoragdoll", icon: "🏍️" }
+      { title: "TG Motocross 2", file: "TG_Motocross_2.swf", tag: "Motoragdoll", icon: "🏍️" }
+    ];
+
     let ruffleReady = false;
     let activeBlobUrl = null;
     const s = document.createElement("script");
@@ -189,4 +190,3 @@
   </script>
 </body>
 </html>
-
