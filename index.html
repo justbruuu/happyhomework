@@ -7,7 +7,11 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div id="menu-screen">
+    <div id="gate-screen" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;">
+    <h1 style="font-size:2.5rem;margin:0;">Study Stuff</h1>
+    <input type="text" class="search-box" id="gate-input" placeholder="Search..." autocomplete="off" oninput="checkGate()" style="width:min(420px,80vw);" />
+  </div>
+    <div id="menu-screen" style="display:none">
     <div class="top-header">
       <div class="brand">
         <h1>Study Resources</h1>
@@ -214,6 +218,14 @@ function openBlank() {
 </html>`);
   doc.close();
 }
+        function checkGate() {
+      const input = document.getElementById("gate-input");
+      if (input.value.trim() === "0000") {
+        input.value = "";
+        document.getElementById("gate-screen").style.display = "none";
+        document.getElementById("menu-screen").style.display = "block";
+      }
+    }
     renderGames();
     applySettings();
   </script>
