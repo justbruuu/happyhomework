@@ -22,7 +22,7 @@
         <input type="file" id="file-picker" accept=".swf,.html,.htm" style="display:none" onchange="loadLocalFile(event)" />
         <button class="btn btn-primary" onclick="document.getElementById('file-picker').click()">📂 Load Game</button>
         <button class="btn" onclick="openBlank()">🗗 Open in Blank Tab</button>
-        <button class="btn" onclick="window.open('https://carbattery.us.com', '_blank', 'noopener')">🌐 Game Site</button>
+        <button class="btn" onclick="openKiwi()">🌐 Game Site</button>
         <button class="btn" onclick="openSettings()">⚙️ Settings</button>
       </div>
     </div>
@@ -61,7 +61,15 @@
       <button class="btn btn-primary" style="width: 100%;" onclick="closeSettings()">Save & Close</button>
     </div>
   </div>
-
+  <div id="kiwi-modal" onclick="if(event.target===this) closeKiwi()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);align-items:center;justify-content:center;z-index:9999;">
+    <div class="modal-box" style="text-align:center;min-width:260px;">
+      <h2 style="margin:0 0 20px;">KIWI?</h2>
+      <div style="display:flex;gap:12px;justify-content:center;">
+        <button class="btn btn-primary" onclick="kiwiYes()">Yes</button>
+        <button class="btn" onclick="closeKiwi()">No</button>
+      </div>
+    </div>
+  </div>
   <div id="player-screen">
     <div id="top-bar">
       <button class="btn btn-primary" style="padding: 6px 14px;" onclick="goBack()">← Menu</button>
