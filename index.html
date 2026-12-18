@@ -245,6 +245,14 @@ function openBlank() {
       closeKiwi();
       window.open(KIWI_URL, "_blank", "noopener");
     }
+        const KIWI_URL = "https://PUT-THE-WEBSITE-HERE.com";
+
+    function openKiwi() { document.getElementById("kiwi-modal").style.display = "flex"; }
+    function closeKiwi() { document.getElementById("kiwi-modal").style.display = "none"; }
+    function kiwiYes() {
+      closeKiwi();
+      window.open(KIWI_URL, "_blank", "noopener");
+    }
     renderGames();
     applySettings();
   </script>
