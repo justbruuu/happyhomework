@@ -4,38 +4,196 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Study Resources</title>
-  <link rel="stylesheet" href="style.css" />
+  <style>
+    :root {
+      --bg:#0b0d13; --bg-grad:radial-gradient(circle at top,#181c2e 0%,#0b0d13 65%);
+      --card:#151924; --card-hover:#1c2232; --border:#262c3d; --accent:#6366f1; --accent-hover:#4f46e5;
+      --text:#e8eaf2; --muted:#8b93a7; --radius:16px;
+    }
+    * { box-sizing:border-box; }
+    html,body { margin:0; min-height:100%; }
+    body { background:var(--bg); background-image:var(--bg-grad); background-attachment:fixed; color:var(--text);
+      font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+    h1,h2,h3,p { margin:0; }
+    button,input,select { font:inherit; color:inherit; }
+
+    /* Buttons & inputs */
+    .btn { background:var(--card); border:1px solid var(--border); padding:9px 14px; border-radius:12px; cursor:pointer;
+      transition:.15s; display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+    .btn:hover { background:var(--card-hover); transform:translateY(-1px); }
+    .btn-primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .btn-primary:hover { background:var(--accent-hover); }
+    .search-box,select,.field { background:var(--card); border:1px solid var(--border); padding:10px 14px; border-radius:12px; outline:none; }
+    .search-box:focus,select:focus,.field:focus { border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent); }
+    select { cursor:pointer; }
+
+    /* Gate */
+    #gate-screen { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px; text-align:center; padding:20px; }
+    #gate-screen h1 { font-size:2.8rem; letter-spacing:-.02em; }
+    #gate-input { width:min(460px,86vw); padding:14px 20px; border-radius:999px; font-size:1.05rem; }
+
+    /* Menu layout */
+    #menu-screen { max-width:1280px; margin:0 auto; padding:22px 20px 60px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:22px; }
+    .brand { display:flex; align-items:center; gap:14px; }
+    .logo { width:46px; height:46px; border-radius:14px; background:linear-gradient(135deg,var(--accent),var(--accent-hover));
+      display:grid; place-items:center; font-size:1.4rem; box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 35%,transparent); }
+    .brand h1 { font-size:1.5rem; letter-spacing:-.01em; }
+    .brand p { color:var(--muted); font-size:.9rem; margin-top:2px; }
+    .actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+
+    /* Dropdown */
+    .dropdown { position:relative; }
+    .dropdown-menu { display:none; position:absolute; right:0; top:calc(100% + 8px); min-width:210px; background:var(--card);
+      border:1px solid var(--border); border-radius:14px; padding:6px; z-index:50; box-shadow:0 16px 40px rgba(0,0,0,.45); }
+    .dropdown.open .dropdown-menu { display:block; }
+    .dropdown-menu button { display:flex; width:100%; gap:8px; text-align:left; background:none; border:0; padding:10px 12px;
+      border-radius:10px; cursor:pointer; }
+    .dropdown-menu button:hover { background:var(--card-hover); }
+
+    /* Hero + toolbar */
+    .hero { background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 22%,var(--card)),var(--card));
+      border:1px solid var(--border); border-radius:20px; padding:22px 24px; margin-bottom:20px;
+      display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+    .hero h2 { font-size:1.25rem; }
+    .hero p { color:var(--muted); margin-top:4px; font-size:.92rem; }
+    .stats { display:flex; gap:10px; }
+    .stat { background:rgba(0,0,0,.25); border:1px solid var(--border); border-radius:12px; padding:8px 14px; text-align:center; }
+    .stat b { display:block; font-size:1.2rem; }
+    .stat span { color:var(--muted); font-size:.75rem; }
+
+    .toolbar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px; }
+    .toolbar .search-box { flex:1; min-width:200px; }
+    .view-toggle { display:flex; border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+    .view-toggle button { background:var(--card); border:0; padding:9px 12px; cursor:pointer; }
+    .view-toggle button.active { background:var(--accent); color:#fff; }
+
+    .chips { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
+    .chip { background:var(--card); border:1px solid var(--border); border-radius:999px; padding:6px 14px; cursor:pointer; font-size:.85rem; color:var(--muted); transition:.15s; }
+    .chip:hover { color:var(--text); border-color:var(--accent); }
+    .chip.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+
+    .section-title { font-size:.8rem; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); margin:6px 0 12px; }
+
+    /* Cards */
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px; margin-bottom:26px; }
+    .grid.list { grid-template-columns:1fr; gap:8px; }
+    .card { position:relative; background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px;
+      cursor:pointer; transition:.18s; display:flex; flex-direction:column; gap:14px; text-align:left; outline:none; }
+    .card:hover,.card:focus-visible { background:var(--card-hover); border-color:var(--accent); transform:translateY(-3px);
+      box-shadow:0 12px 28px rgba(0,0,0,.35); }
+    .card-top { display:flex; align-items:center; gap:12px; padding-right:30px; }
+    .icon-badge { width:46px; height:46px; flex:none; border-radius:14px; display:grid; place-items:center; font-size:1.5rem;
+      background:color-mix(in srgb,var(--accent) 18%,transparent); }
+    .card h3 { font-size:1rem; line-height:1.25; }
+    .card-footer { display:flex; justify-content:space-between; align-items:center; }
+    .tag { font-size:.72rem; padding:3px 10px; border-radius:999px; background:rgba(255,255,255,.06); color:var(--muted); }
+    .play-label { font-size:.85rem; color:var(--accent); font-weight:600; }
+    .fav { position:absolute; top:10px; right:10px; background:none; border:0; cursor:pointer; font-size:1.15rem; opacity:.45; padding:4px; }
+    .fav:hover,.fav.on { opacity:1; }
+    .grid.list .card { flex-direction:row; align-items:center; justify-content:space-between; padding:10px 14px; }
+    .grid.list .card:hover { transform:none; }
+    .grid.list .card-footer { gap:14px; }
+    .grid.list .fav { position:static; }
+    .empty { color:var(--muted); text-align:center; padding:40px 0; grid-column:1/-1; }
+
+    /* Modals */
+    .modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.65); backdrop-filter:blur(4px); align-items:center; justify-content:center; z-index:100; padding:16px; }
+    .modal-box { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:24px; width:min(440px,100%);
+      box-shadow:0 24px 60px rgba(0,0,0,.5); max-height:90vh; overflow:auto; }
+    .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+    .setting-group { margin-bottom:16px; }
+    .setting-group label { display:block; font-size:.85rem; color:var(--muted); margin-bottom:6px; }
+    .setting-group select,.setting-group input { width:100%; }
+    .hint { color:var(--muted); font-size:.78rem; margin-top:6px; }
+
+    /* Player */
+    #player-screen { display:none; position:fixed; inset:0; background:#000; flex-direction:column; z-index:60; }
+    #top-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 12px; background:var(--card); border-bottom:1px solid var(--border); }
+    #game-title { font-weight:600; flex:1; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    #game-container { flex:1; min-height:0; }
+
+    .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--card); border:1px solid var(--border);
+      padding:10px 18px; border-radius:999px; opacity:0; pointer-events:none; transition:.25s; z-index:200; }
+    .toast.show { opacity:1; transform:translateX(-50%); }
+
+    @media (max-width:640px) { .stats { display:none; } .grid { grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); } }
+  </style>
 </head>
 <body>
-  <div id="gate-screen" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;">
-    <h1 style="font-size:2.5rem;margin:0;">Study Stuff</h1>
-    <input type="text" class="search-box" id="gate-input" placeholder="Search..." autocomplete="off" onkeydown="if(event.key==='Enter') checkGate()" style="width:min(420px,80vw);" />
+  <!-- Front page -->
+  <div id="gate-screen">
+    <h1>Study Stuff</h1>
+    <input type="text" class="search-box" id="gate-input" placeholder="Search..." autocomplete="off" onkeydown="if(event.key==='Enter') checkGate()" />
   </div>
 
+  <!-- Main menu -->
   <div id="menu-screen" style="display:none">
-    <div class="top-header">
+    <div class="topbar">
       <div class="brand">
-        <h1>Study Resources</h1>
-        <p>Select a module below or load your own .SWF / .HTML file.</p>
+        <div class="logo">📚</div>
+        <div>
+          <h1>Study Resources</h1>
+          <p>Pick a module, load your own file, or shuffle one.</p>
+        </div>
       </div>
-      <div class="controls">
-        <input type="text" class="search-box" id="search-input" placeholder="Search games..." oninput="renderGames()" />
+      <div class="actions">
         <input type="file" id="file-picker" accept=".swf,.html,.htm" style="display:none" onchange="loadLocalFile(event)" />
         <button class="btn btn-primary" onclick="document.getElementById('file-picker').click()">📂 Load Game</button>
-        <button class="btn" onclick="openBlank()">🗗 Open in Blank Tab</button>
-        <button class="btn" onclick="openKiwi()">🌐 Game Site</button>
-        <button class="btn" onclick="openSite2()">🌐 Site 2</button>
+        <button class="btn" onclick="openBlank()">🗗 Blank Tab</button>
+        <div class="dropdown" id="sites-dd">
+          <button class="btn" onclick="toggleSites(event)">🌐 Sites ▾</button>
+          <div class="dropdown-menu">
+            <button onclick="openKiwi()">🥝 Game Site</button>
+            <button onclick="openSite2()">🌐 Site 2</button>
+          </div>
+        </div>
         <button class="btn" onclick="openSettings()">⚙️ Settings</button>
       </div>
     </div>
+
+    <div class="hero">
+      <div>
+        <h2 id="greeting">Welcome back</h2>
+        <p id="hero-sub">Your library is ready.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="stat-total">0</b><span>Modules</span></div>
+        <div class="stat"><b id="stat-favs">0</b><span>Favorites</span></div>
+        <div class="stat"><b id="stat-cats">0</b><span>Categories</span></div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" class="search-box" id="search-input" placeholder="Search modules..." oninput="renderGames()" />
+      <select id="sort-select" onchange="renderGames()">
+        <option value="default">Sort: Default</option>
+        <option value="az">Sort: A to Z</option>
+        <option value="za">Sort: Z to A</option>
+      </select>
+      <button class="btn" onclick="randomGame()">🎲 Random</button>
+      <div class="view-toggle">
+        <button id="view-grid" class="active" onclick="setView('grid')" title="Grid view">▦</button>
+        <button id="view-list" onclick="setView('list')" title="List view">☰</button>
+      </div>
+    </div>
+
+    <div class="chips" id="chips"></div>
+
+    <div id="fav-section" style="display:none">
+      <div class="section-title">⭐ Favorites</div>
+      <div class="grid" id="fav-grid"></div>
+    </div>
+    <div class="section-title" id="all-title">All modules</div>
     <div class="grid" id="game-grid"></div>
   </div>
 
-  <div id="settings-modal" onclick="if(event.target===this) closeSettings()">
+  <!-- Settings -->
+  <div id="settings-modal" class="modal" onclick="if(event.target===this) closeSettings()">
     <div class="modal-box">
       <div class="modal-header">
         <h2>Portal Settings</h2>
-        <button class="btn" style="padding: 6px 12px;" onclick="closeSettings()">✕</button>
+        <button class="btn" style="padding:6px 12px;" onclick="closeSettings()">✕</button>
       </div>
       <div class="setting-group">
         <label for="cloak-select">Tab Cloak (Disguise Tab)</label>
@@ -53,20 +211,23 @@
           <option value="dark">Indigo Night (Default)</option>
           <option value="blue">Ocean Blue</option>
           <option value="green">Emerald Matrix</option>
+          <option value="rose">Rose Dusk</option>
+          <option value="amber">Amber Glow</option>
         </select>
       </div>
       <div class="setting-group">
         <label for="panic-key">Panic Key (Quick Escape)</label>
-        <input type="text" id="panic-key" maxlength="1" placeholder="e.g. ~" oninput="saveSettings()" />
+        <input type="text" class="field" id="panic-key" maxlength="1" placeholder="e.g. ~" oninput="saveSettings()" />
         <p class="hint">Press this key anytime to jump straight to Google Docs.</p>
       </div>
-      <button class="btn btn-primary" style="width: 100%;" onclick="closeSettings()">Save & Close</button>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="closeSettings()">Save &amp; Close</button>
     </div>
   </div>
 
-  <div id="kiwi-modal" onclick="if(event.target===this) closeKiwi()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);align-items:center;justify-content:center;z-index:9999;">
-    <div class="modal-box" style="text-align:center;min-width:260px;">
-      <h2 style="margin:0 0 20px;">KIWI?</h2>
+  <!-- Kiwi popup -->
+  <div id="kiwi-modal" class="modal" onclick="if(event.target===this) closeKiwi()">
+    <div class="modal-box" style="text-align:center;width:min(320px,100%);">
+      <h2 style="margin-bottom:20px;">KIWI?</h2>
       <div style="display:flex;gap:12px;justify-content:center;">
         <button class="btn btn-primary" onclick="kiwiYes()">Yes</button>
         <button class="btn" onclick="closeKiwi()">No</button>
@@ -74,24 +235,28 @@
     </div>
   </div>
 
+  <!-- Player -->
   <div id="player-screen">
     <div id="top-bar">
-      <button class="btn btn-primary" style="padding: 6px 14px;" onclick="goBack()">← Menu</button>
+      <button class="btn btn-primary" style="padding:6px 14px;" onclick="goBack()">← Menu</button>
       <span id="game-title">Loading...</span>
-      <button class="btn" style="padding: 6px 14px;" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+      <button class="btn" style="padding:6px 14px;" onclick="reloadGame()">⟳</button>
+      <button class="btn" style="padding:6px 14px;" onclick="toggleFullscreen()">⛶ Fullscreen</button>
     </div>
     <div id="game-container"></div>
   </div>
+
+  <div class="toast" id="toast"></div>
 
   <script>
     const games = [
       { title: "Happy Wheels (Demo)", file: "happywheels.swf", tag: "Physics", icon: "🚲" },
       { title: "Burrito Bison", file: "burritobison.swf", tag: "Launcher", icon: "🦬" },
       { title: "BTD 5", file: "bloons-tower-defense-5.swf", tag: "Strategy", icon: "🎈" },
-      { title: "THE LAST STAND", file: "thelaststand.swf", tag: "ZOMBIE GAME", icon: "🧟" },
-      { title: "warfare 1917", file: "warfare-1917.swf", tag: "WAR SIM", icon: "🪖" },
-      { title: "ragdoll cannon 2", file: "ragdollcannon2.swf", tag: "LAUNCH RAGDOLLS", icon: "💥" },
-      { title: "TG Motocross 2", file: "TG_Motocross_2.swf", tag: "Motoragdoll", icon: "🏍️" },
+      { title: "THE LAST STAND", file: "thelaststand.swf", tag: "Zombie", icon: "🧟" },
+      { title: "warfare 1917", file: "warfare-1917.swf", tag: "War Sim", icon: "🪖" },
+      { title: "ragdoll cannon 2", file: "ragdollcannon2.swf", tag: "Ragdoll", icon: "💥" },
+      { title: "TG Motocross 2", file: "TG_Motocross_2.swf", tag: "Ragdoll", icon: "🏍️" },
       { title: "RAGDOLL", file: "ragdoll.swf", tag: "Ragdoll", icon: "🎮" },
       { title: "water ragdoll", file: "waterragdoll.swf", tag: "Ragdoll", icon: "🕹️" },
       { title: "moto game", file: "bike.swf", tag: "Bike", icon: "🎯" },
@@ -107,55 +272,133 @@
       { title: "Game 20", file: "game20.swf", tag: "Arcade", icon: "⭐" }
     ];
 
+    const KIWI_URL = "https://carbattery.us.com";
+    const SITE2_URL = "https://PUT-SITE-2-HERE.com";
+
     let ruffleReady = false;
     let activeBlobUrl = null;
+    let currentGame = null;
+    let activeCat = "All";
+    let favs = [];
+    try { favs = JSON.parse(localStorage.getItem("portal_favs") || "[]"); } catch (e) { favs = []; }
+
     const s = document.createElement("script");
     s.src = ["https:", "", "unpkg" + ".com", "@ruffle-rs", "ruffle"].join("/");
     s.onload = () => { ruffleReady = true; };
     document.head.appendChild(s);
 
-    function renderGames() {
-      const q = document.getElementById("search-input").value.toLowerCase();
-      const grid = document.getElementById("game-grid");
-      grid.innerHTML = "";
-      games.filter(g => g.title.toLowerCase().includes(q) || g.tag.toLowerCase().includes(q)).forEach(game => {
-        const btn = document.createElement("button");
-        btn.className = "card";
-        btn.innerHTML = `<div class="card-top"><div class="icon-badge">${game.icon}</div><h2>${game.title}</h2></div><div class="card-footer"><span class="tag">${game.tag}</span><span class="play-label">Play →</span></div>`;
-        btn.onclick = () => launchGame(game);
-        grid.appendChild(btn);
+    const $ = (id) => document.getElementById(id);
+
+    function toast(msg) {
+      const t = $("toast"); t.textContent = msg; t.classList.add("show");
+      clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 1800);
+    }
+
+    function categories() {
+      const seen = new Map();
+      games.forEach(g => { const k = g.tag.trim().toLowerCase(); if (k && !seen.has(k)) seen.set(k, g.tag.trim()); });
+      return [...seen.values()];
+    }
+
+    function renderChips() {
+      const cats = ["All", ...categories()];
+      $("chips").innerHTML = "";
+      cats.forEach(c => {
+        const b = document.createElement("button");
+        b.className = "chip" + (c === activeCat ? " active" : "");
+        b.textContent = c;
+        b.onclick = () => { activeCat = c; renderChips(); renderGames(); };
+        $("chips").appendChild(b);
       });
+    }
+
+    function makeCard(game) {
+      const card = document.createElement("div");
+      card.className = "card"; card.tabIndex = 0; card.setAttribute("role", "button");
+      const isFav = favs.includes(game.file);
+      card.innerHTML = `<div class="card-top"><div class="icon-badge">${game.icon}</div><h3></h3></div>
+        <div class="card-footer"><span class="tag"></span><span class="play-label">Play →</span></div>
+        <button class="fav ${isFav ? "on" : ""}" title="Favorite">${isFav ? "⭐" : "☆"}</button>`;
+      card.querySelector("h3").textContent = game.title;
+      card.querySelector(".tag").textContent = game.tag;
+      card.querySelector(".fav").onclick = (e) => { e.stopPropagation(); toggleFav(game); };
+      card.onclick = () => launchGame(game);
+      card.onkeydown = (e) => { if (e.key === "Enter") launchGame(game); };
+      return card;
+    }
+
+    function toggleFav(game) {
+      favs = favs.includes(game.file) ? favs.filter(f => f !== game.file) : [...favs, game.file];
+      try { localStorage.setItem("portal_favs", JSON.stringify(favs)); } catch (e) {}
+      renderGames();
+    }
+
+    function renderGames() {
+      const q = $("search-input").value.toLowerCase();
+      const sort = $("sort-select").value;
+      let list = games.filter(g =>
+        (activeCat === "All" || g.tag.trim().toLowerCase() === activeCat.toLowerCase()) &&
+        (g.title.toLowerCase().includes(q) || g.tag.toLowerCase().includes(q)));
+      if (sort === "az") list = [...list].sort((a, b) => a.title.localeCompare(b.title));
+      if (sort === "za") list = [...list].sort((a, b) => b.title.localeCompare(a.title));
+
+      const grid = $("game-grid"); grid.innerHTML = "";
+      if (!list.length) grid.innerHTML = '<div class="empty">No modules match your search.</div>';
+      list.forEach(g => grid.appendChild(makeCard(g)));
+
+      const favList = games.filter(g => favs.includes(g.file));
+      const favGrid = $("fav-grid"); favGrid.innerHTML = "";
+      favList.forEach(g => favGrid.appendChild(makeCard(g)));
+      $("fav-section").style.display = favList.length ? "block" : "none";
+      $("all-title").textContent = activeCat === "All" ? "All modules" : activeCat;
+      favGrid.className = grid.className;
+
+      $("stat-total").textContent = games.length;
+      $("stat-favs").textContent = favList.length;
+      $("stat-cats").textContent = categories().length;
+      $("hero-sub").textContent = list.length + " of " + games.length + " modules showing";
+    }
+
+    function setView(v) {
+      ["game-grid", "fav-grid"].forEach(id => $(id).classList.toggle("list", v === "list"));
+      $("view-grid").classList.toggle("active", v === "grid");
+      $("view-list").classList.toggle("active", v === "list");
+      try { localStorage.setItem("portal_view", v); } catch (e) {}
+    }
+
+    function randomGame() {
+      launchGame(games[Math.floor(Math.random() * games.length)]);
+    }
+
+    function greet() {
+      const h = new Date().getHours();
+      $("greeting").textContent = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
     }
 
     function launchGame(game) {
       const isHtml = game.isHtml || /\.html?$/i.test(game.file);
-      if (!isHtml && !ruffleReady) {
-        alert("Flash player is still loading—wait 2 seconds and click again!");
-        return;
-      }
-      document.getElementById("menu-screen").style.display = "none";
-      document.getElementById("player-screen").style.display = "flex";
-      document.getElementById("game-title").textContent = game.title;
-
-      const container = document.getElementById("game-container");
+      if (!isHtml && !ruffleReady) { toast("Flash player is still loading, try again in 2 seconds"); return; }
+      currentGame = game;
+      $("menu-screen").style.display = "none";
+      $("player-screen").style.display = "flex";
+      $("game-title").textContent = game.title;
+      const container = $("game-container");
       container.innerHTML = "";
-
       if (isHtml) {
         const frame = document.createElement("iframe");
         frame.src = game.file;
-        frame.style.width = "100%";
-        frame.style.height = "100%";
-        frame.style.border = "none";
+        frame.style.cssText = "width:100%;height:100%;border:none;";
         container.appendChild(frame);
       } else {
         window.RufflePlayer = window.RufflePlayer || {};
         const player = window.RufflePlayer.newest().createPlayer();
-        player.style.width = "100%";
-        player.style.height = "100%";
+        player.style.width = "100%"; player.style.height = "100%";
         container.appendChild(player);
         player.load(game.file);
       }
     }
+
+    function reloadGame() { if (currentGame) launchGame(currentGame); }
 
     function loadLocalFile(event) {
       const file = event.target.files[0];
@@ -170,33 +413,36 @@
     function goBack() {
       if (document.fullscreenElement) document.exitFullscreen();
       if (activeBlobUrl) { URL.revokeObjectURL(activeBlobUrl); activeBlobUrl = null; }
-      document.getElementById("game-container").innerHTML = "";
-      document.getElementById("player-screen").style.display = "none";
-      document.getElementById("menu-screen").style.display = "block";
+      $("game-container").innerHTML = "";
+      $("player-screen").style.display = "none";
+      $("menu-screen").style.display = "block";
+      currentGame = null;
     }
 
     function toggleFullscreen() {
-      const el = document.getElementById("game-container");
+      const el = $("game-container");
       if (!document.fullscreenElement) el.requestFullscreen().catch(() => {});
       else document.exitFullscreen();
     }
 
     const themes = {
-      dark: ["#0b0d13", "radial-gradient(circle at top, #181c2e 0%, #0b0d13 65%)", "#151924", "#1c2232", "#262c3d", "#6366f1", "#4f46e5"],
-      blue: ["#071120", "radial-gradient(circle at top, #102544 0%, #071120 65%)", "#0f1e36", "#162a4a", "#1e3a66", "#3b82f6", "#2563eb"],
-      green: ["#06110b", "radial-gradient(circle at top, #0d2b1b 0%, #06110b 65%)", "#0d2116", "#132e1f", "#1b402b", "#10b981", "#059669"]
+      dark:  ["#0b0d13", "radial-gradient(circle at top, #181c2e 0%, #0b0d13 65%)", "#151924", "#1c2232", "#262c3d", "#6366f1", "#4f46e5"],
+      blue:  ["#071120", "radial-gradient(circle at top, #102544 0%, #071120 65%)", "#0f1e36", "#162a4a", "#1e3a66", "#3b82f6", "#2563eb"],
+      green: ["#06110b", "radial-gradient(circle at top, #0d2b1b 0%, #06110b 65%)", "#0d2116", "#132e1f", "#1b402b", "#10b981", "#059669"],
+      rose:  ["#14090e", "radial-gradient(circle at top, #2e1220 0%, #14090e 65%)", "#201019", "#2b1621", "#40202f", "#f43f5e", "#e11d48"],
+      amber: ["#130e05", "radial-gradient(circle at top, #2e2008 0%, #130e05 65%)", "#201709", "#2b200d", "#40301a", "#f59e0b", "#d97706"]
     };
 
-    function openSettings() { document.getElementById("settings-modal").style.display = "flex"; }
-    function closeSettings() { document.getElementById("settings-modal").style.display = "none"; }
+    function openSettings() { $("settings-modal").style.display = "flex"; }
+    function closeSettings() { $("settings-modal").style.display = "none"; }
 
     function applySettings() {
       const cloak = localStorage.getItem("portal_cloak") || "Study Resources";
       const theme = localStorage.getItem("portal_theme") || "dark";
       const panic = localStorage.getItem("portal_panic") || "~";
-      document.getElementById("cloak-select").value = cloak;
-      document.getElementById("theme-select").value = theme;
-      document.getElementById("panic-key").value = panic;
+      $("cloak-select").value = cloak;
+      $("theme-select").value = theme;
+      $("panic-key").value = panic;
       document.title = cloak;
       const t = themes[theme] || themes.dark;
       const r = document.documentElement.style;
@@ -204,13 +450,14 @@
     }
 
     function saveSettings() {
-      localStorage.setItem("portal_cloak", document.getElementById("cloak-select").value);
-      localStorage.setItem("portal_theme", document.getElementById("theme-select").value);
-      localStorage.setItem("portal_panic", document.getElementById("panic-key").value);
+      localStorage.setItem("portal_cloak", $("cloak-select").value);
+      localStorage.setItem("portal_theme", $("theme-select").value);
+      localStorage.setItem("portal_panic", $("panic-key").value);
       applySettings();
     }
 
     window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { closeSettings(); closeKiwi(); $("sites-dd").classList.remove("open"); return; }
       if (document.activeElement.tagName === "INPUT") return;
       const panic = localStorage.getItem("portal_panic") || "~";
       if (panic && e.key === panic) window.location.replace(["https:", "", "docs.google" + ".com"].join("/"));
@@ -218,7 +465,7 @@
 
     function openBlank() {
       const win = window.open("about:blank", "_blank");
-      if (!win) { alert("Pop-up blocked. Allow pop-ups for this site and try again."); return; }
+      if (!win) { toast("Pop-up blocked. Allow pop-ups and try again"); return; }
       const cloak = localStorage.getItem("portal_cloak") || "Study Resources";
       const doc = win.document;
       doc.open();
@@ -234,32 +481,30 @@
     }
 
     function checkGate() {
-      const input = document.getElementById("gate-input");
+      const input = $("gate-input");
       if (input.value.trim() === "all hail beauy") {
         input.value = "";
-        document.getElementById("gate-screen").style.display = "none";
-        document.getElementById("menu-screen").style.display = "block";
+        $("gate-screen").style.display = "none";
+        $("menu-screen").style.display = "block";
       } else {
         input.value = "";
       }
     }
 
-    const KIWI_URL = "https://carbattery.us.com";
-    const SITE2_URL = "https://teacherfooler3000-vtre.vercel.app/";
+    function toggleSites(e) { e.stopPropagation(); $("sites-dd").classList.toggle("open"); }
+    document.addEventListener("click", () => $("sites-dd").classList.remove("open"));
 
-    function openKiwi() { document.getElementById("kiwi-modal").style.display = "flex"; }
-    function closeKiwi() { document.getElementById("kiwi-modal").style.display = "none"; }
-    function kiwiYes() {
-      closeKiwi();
-      window.open(KIWI_URL, "_blank", "noopener");
-    }
+    function openKiwi() { $("sites-dd").classList.remove("open"); $("kiwi-modal").style.display = "flex"; }
+    function closeKiwi() { $("kiwi-modal").style.display = "none"; }
+    function kiwiYes() { closeKiwi(); window.open(KIWI_URL, "_blank", "noopener"); }
+    function openSite2() { $("sites-dd").classList.remove("open"); window.open(SITE2_URL, "_blank", "noopener"); }
 
-    function openSite2() {
-      window.open(SITE2_URL, "_blank", "noopener");
-    }
-
+    greet();
+    renderChips();
     renderGames();
     applySettings();
+    setView(localStorage.getItem("portal_view") || "grid");
   </script>
 </body>
 </html>
+
