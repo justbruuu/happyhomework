@@ -8,7 +8,7 @@
 :root{--bg:#140a2b;--bg2:#0d0620;--glow:#6d28d9;--accent:#ff7a59;--accent2:#ffb347;--panel:rgba(255,255,255,.07);--line:rgba(255,255,255,.13);--text:#f3eefc;--muted:#a79cc4}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
-body{background:var(--bg2);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+body{background:radial-gradient(ellipse at 50% -10%,color-mix(in srgb,var(--glow) 28%,transparent),transparent 58%),radial-gradient(ellipse at 90% 65%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 48%),linear-gradient(160deg,var(--bg),var(--bg2) 75%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
 h1,h2,h3,p{margin:0}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
@@ -25,13 +25,16 @@ button,input,select{font:inherit;color:inherit}
 @keyframes blink{50%{opacity:0}}
 
 /* background fx */
-#fx{position:fixed;inset:0;z-index:0;pointer-events:none}
-.blob{position:fixed;z-index:0;border-radius:50%;filter:blur(90px);opacity:.38;pointer-events:none}
+#fx{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.7;mix-blend-mode:screen}
+.blob{position:fixed;z-index:0;border-radius:50%;filter:blur(110px);opacity:.42;pointer-events:none}
 .b1{width:46vw;height:46vw;left:-10vw;top:-12vw;background:var(--glow);animation:drift1 22s ease-in-out infinite}
 .b2{width:38vw;height:38vw;right:-8vw;top:10vh;background:var(--accent);opacity:.22;animation:drift2 26s ease-in-out infinite}
 .b3{width:42vw;height:42vw;left:25vw;bottom:-18vw;background:var(--accent2);opacity:.16;animation:drift3 30s ease-in-out infinite}
 .calm .blob,.calm .orbwrap,.calm .orbring,.calm .glow,.calm .wv,.calm .pulse{animation:none!important}
 .screen{position:relative;z-index:1}
+#menu-screen{isolation:isolate}
+#menu-screen::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.38;background-image:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--glow) 24%,transparent),transparent 62%),radial-gradient(circle,rgba(255,255,255,.55) 1px,transparent 1.7px),radial-gradient(circle,color-mix(in srgb,var(--accent2) 65%,transparent) 1px,transparent 1.8px),linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:auto,54px 54px,83px 83px,64px 64px,64px 64px;background-position:center,0 0,27px 19px,center,center}
+.calm #menu-screen::before{animation:none}
 
 /* shared */
 .pill{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:.82rem;font-weight:600;white-space:nowrap}
