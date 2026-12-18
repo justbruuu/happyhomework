@@ -24,6 +24,7 @@
         <button class="btn btn-primary" onclick="document.getElementById('file-picker').click()">📂 Load Game</button>
         <button class="btn" onclick="openBlank()">🗗 Open in Blank Tab</button>
         <button class="btn" onclick="openKiwi()">🌐 Game Site</button>
+        <button class="btn" onclick="openSite2()">🌐 Site 2</button>
         <button class="btn" onclick="openSettings()">⚙️ Settings</button>
       </div>
     </div>
@@ -244,6 +245,7 @@
     }
 
     const KIWI_URL = "https://carbattery.us.com";
+    const SITE2_URL = "https://PUT-SITE-2-HERE.com";
 
     function openKiwi() { document.getElementById("kiwi-modal").style.display = "flex"; }
     function closeKiwi() { document.getElementById("kiwi-modal").style.display = "none"; }
@@ -252,9 +254,12 @@
       window.open(KIWI_URL, "_blank", "noopener");
     }
 
+    function openSite2() {
+      window.open(SITE2_URL, "_blank", "noopener");
+    }
+
     renderGames();
     applySettings();
   </script>
 </body>
 </html>
-
