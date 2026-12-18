@@ -17,6 +17,7 @@
         <input type="text" class="search-box" id="search-input" placeholder="Search games..." oninput="renderGames()" />
         <input type="file" id="file-picker" accept=".swf,.html,.htm" style="display:none" onchange="loadLocalFile(event)" />
         <button class="btn btn-primary" onclick="document.getElementById('file-picker').click()">📂 Load Game</button>
+        <button class="btn" onclick="openBlank()">🗗 Open in Blank Tab</button>
         <button class="btn" onclick="openSettings()">⚙️ Settings</button>
       </div>
     </div>
@@ -184,7 +185,22 @@
       const panic = localStorage.getItem("portal_panic") || "~";
       if (panic && e.key === panic) window.location.replace(["https:", "", "docs.google" + ".com"].join("/"));
     });
-
+function openBlank() {
+  const win = window.open("about:blank", "_blank");
+  if (!win) { alert("Pop-up blocked. Allow pop-ups for this site and try again."); return; }
+  const cloak = localStorage.getItem("portal_cloak") || "Study Resources";
+  const doc = win.document;
+  doc.open();
+  doc.write(`<!DOCTYPE html>
+<html>
+<head>
+  <title>${cloak}</title>
+  <style>html,body{margin:0;height:100%;overflow:hidden;background:#0b0d13}iframe{width:100%;height:100%;border:none}</style>
+</head>
+<body><iframe src="${location.href}" allowfullscreen></iframe></body>
+</html>`);
+  doc.close();
+}
     renderGames();
     applySettings();
   </script>
